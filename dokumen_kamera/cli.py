@@ -1,4 +1,5 @@
 import argparse
+import sys
 from pathlib import Path
 
 from .image_io import read_rgb, write_images
@@ -14,7 +15,20 @@ def _point(value: str) -> tuple[float, float]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Pindai halaman dari foto kamera.")
+    parser = argparse.ArgumentParser(
+        description="Pindai halaman dari foto kamera.",
+        epilog="Buka antarmuka desktop dengan python -m dokumen_kamera gui.",
+    )
+    argv = sys.argv[1:] if argv is None else argv
+    if argv == ["gui"]:
+        try:
+            from .gui import main as launch_gui
+        except ModuleNotFoundError as error:
+            if error.name != "PySide6":
+                raise
+            parser.exit(1, 'Pasang dependensi desktop dengan python -m pip install -e ".[gui]"\n')
+        return launch_gui()
+
     parser.add_argument("input", type=Path, help="Path foto sumber")
     parser.add_argument("output", type=Path, help="Path citra hasil, misalnya hasil.png")
     region = parser.add_mutually_exclusive_group()
